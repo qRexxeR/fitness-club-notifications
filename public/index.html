@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Уведомления фитнес-клуба</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8v8m14-8v8M2 10v4m20-4v4M8 6v12m8-12v12M8 12h8"/></svg>
+        </span>
+        <span>Фитнес-клуб</span>
+      </div>
+      <p class="mode" id="mode" role="status">Подключение…</p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="intro">
+      <h1>Уведомления</h1>
+      <p>Отправка сообщений клиентам по электронной почте и в Telegram</p>
+    </div>
+    <div class="workspace">
+      <section class="panel composer" aria-labelledby="composer-title">
+        <header class="section-header">
+          <h2 id="composer-title">Новое уведомление</h2>
+        </header>
+        <form id="notification-form" action="/api/send" method="post" enctype="multipart/form-data">
+          <fieldset>
+            <legend>Канал связи</legend>
+            <div class="channels">
+              <label class="channel">
+                <input type="radio" name="channel" value="email" checked>
+                <span class="channel-label">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.7 6.4 8.3 6.1 8.3-6.1"/></svg>
+                  Электронная почта
+                </span>
+              </label>
+              <label class="channel">
+                <input type="radio" name="channel" value="telegram">
+                <span class="channel-label">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 3-6.1 18-3.5-7.4L3 10.1 21 3Z"/><path d="m11.4 13.6 5-5"/></svg>
+                  Telegram
+                </span>
+              </label>
+            </div>
+            <p class="help" id="channel-status" role="status" hidden></p>
+          </fieldset>
+          <div class="field">
+            <label id="recipient-label" for="recipient">Адрес получателя</label>
+            <input id="recipient" name="recipient" type="email" placeholder="name@example.com" autocomplete="off" spellcheck="false" aria-describedby="recipient-help" maxlength="254" required>
+            <p class="help" id="recipient-help" hidden></p>
+          </div>
+          <div class="field" id="subject-field">
+            <label for="subject">Тема письма</label>
+            <input id="subject" name="subject" type="text" placeholder="Например, изменение расписания" maxlength="200" required>
+          </div>
+          <div class="field">
+            <div class="field-heading">
+              <label for="message">Сообщение</label>
+              <span class="counter" id="message-count">0 / 4096</span>
+            </div>
+            <textarea id="message" name="message" rows="4" placeholder="Введите текст уведомления" maxlength="4096" aria-describedby="message-count message-help" required></textarea>
+            <p class="help" id="message-help" hidden></p>
+          </div>
+          <div class="file-field">
+            <div class="file-control">
+              <input id="attachment" name="attachment" type="file" class="file-input" aria-describedby="attachment-info">
+              <label class="file-label" for="attachment">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11.5-8.3 8.3a5 5 0 0 1-7.1-7.1l9.1-9.1a3 3 0 0 1 4.2 4.2L9.7 17a1 1 0 0 1-1.4-1.4l7.8-7.8"/></svg>
+                Прикрепить файл
+              </label>
+            </div>
+            <span class="file-info" id="attachment-info">До 10 МиБ</span>
+            <button type="button" class="text-button" id="clear-attachment" hidden>Удалить</button>
+          </div>
+          <div class="form-footer">
+            <button type="submit" class="send-button" id="send" disabled>Отправить</button>
+            <p class="result" id="result" role="status" aria-live="polite" hidden></p>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel history" aria-labelledby="history-title">
+        <header class="section-header history-header">
+          <h2 id="history-title">Журнал отправок</h2>
+          <button type="button" class="refresh-button" id="refresh" aria-label="Обновить журнал" title="Обновить журнал">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M4.6 9a8 8 0 0 1 13.2-3L20 9M4 15l2.2 3a8 8 0 0 0 13.2-3"/></svg>
+          </button>
+        </header>
+        <p class="history-note" id="history-note" role="status">Загружаем журнал…</p>
+        <ol class="history-list" id="history-list" aria-label="Операции отправки" hidden></ol>
+        <div class="empty" id="empty" hidden>
+          <span class="empty-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h4M10 12h5m-5 4h5"/></svg>
+          </span>
+          <p>Отправок пока нет</p>
+          <span>Здесь появятся результаты операций.</span>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
